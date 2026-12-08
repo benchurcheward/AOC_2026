@@ -22,25 +22,16 @@ def main()->None:
     with open("input.txt", 'r') as ftr:
         lines = ftr.read().splitlines()
 
-    lines = "#######\n#######\n#######\n#######\n#######\n#######\n#######"
-    lines = "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.."
-    lines = lines.split('\n')
+    #lines = "#######\n#######\n#######\n#######\n#######\n#######\n#######"
+    #lines = "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.."
+    #lines = lines.split('\n')
     # O(1) request time for set
     squares = defaultdict(set)
     r_squares = {}
-    all_positions = set()
 
     for index, line in enumerate(lines):
         positions = [i for i, c in enumerate(line) if c == "#"]
-        try:
-            assert not index < 0
-        except AssertionError:
-            print(index)
-            print(line)
-            print(lines.index(line))
-            raise
-        all_positions = all_positions | set(positions)
-        r_squares[index] = positions
+        r_squares[index] = set(positions)
         for corner in combinations(positions, 2):
             squares[index].add(corner)
 
@@ -56,7 +47,7 @@ def main()->None:
             if corner in squares[i + (corner[1] - corner[0])]:
                 square_numbers += 1
     
-    print(square_numbers)
+    print(f"This is the number of squares: {square_numbers}")
 
     # Question 2
 
@@ -65,50 +56,54 @@ def main()->None:
 
     rotating_squares_number = 0
 
-    all_positions = list(all_positions)
-    all_positions.sort()
-    left_corners = defaultdict(list)
-
-    for p in all_positions:
-        try:
-            assert not p < 0
-        except AssertionError:
-            print(p)
-            print(all_positions)
-            print(all_positions.index(p))
-            raise
-
-        for corner in list(r_squares.keys()):
-            try:
-                assert not corner < 0
-            except:
-                raise
-
-            if p in r_squares[corner]:
-                left_corners[p].append(corner)
-            
-    for p in list(left_corners.keys()):
-        for i in left_corners[p]:
-            for q in range(p+1, max_index):
-                #print("CONNARD")
-                for j in left_corners[q]:
-                    if  (j == i):
-                        continue
-                    ecart = j - i
-                    new_i = i - ecart//2
-                    new_j = j - ecart//2
-                    new_p = p + ecart
-                    new_q = q + ecart
-                    if new_i < 0 or new_j < 0 or new_p < 0 or new_q < 0:
-                        continue
-                    if new_i in left_corners[new_p] and new_j in left_corners[new_q]:
-                        rotating_squares_number += 1
-                        print((i, p) ,(j, q), (new_i, p+(j-i)), (new_j, q+(j-i)))
-                    #print(new_i, new_j)
+    #all_positions.sort()
+    #left_corners = defaultdict(list)
     
-    print(left_corners)
-    print(rotating_squares_number)
-    print(square_numbers + rotating_squares_number)
+    # for each line number
+    for index in list(r_squares.keys()):
+        # for each hashtag position in line index
+        for i in r_squares[index]:
+            #print(f"This is actual position: {(index, i)}")
+            # for each position smaller than i
+            for left_i in range(i):
+                # compute difference
+                width_left = i - left_i
+                #print(f"This is left_i: {left_i}")
+                #for each position greater than i
+                for right_i in range(i + 1, len(line)):
+                    #print(f"This is right_i: {right_i}")
+                    # computer difference
+                    width_right = right_i - i
+                    # looking for squares:
+                    # index on the left is equal to index
+                    # + difference on the right
+                    left_index = index + width_right
+                    # index on the right is equal to index
+                    # + difference on the left
+                    right_index = index + width_left
+                    full_width = width_left + width_right
+                    bottom_index = index + full_width
+                    bottom_i = i + (width_right - width_left)
+                    if left_index < 0:
+                        continue
+                    if not right_index < len(line):
+                        continue
+                    if bottom_index > max_index:
+                        continue
+                    if left_i in r_squares[left_index] and right_i in r_squares[right_index] and bottom_i in r_squares[bottom_index]:
+                        rotating_squares_number += 1
+                    #print((index, i), (left_index, left_i), (right_index, right_i), (bottom_index, bottom_i))
+
+                        
+                    #print(new_i, new_j)
+    #print("This is the dict left_corners:", left_corners)
+    print("This is the dict r_squares:", r_squares)
+    print(f"This is the number of rotating squares: {rotating_squares_number}")
+    print(f"Thi is the total number of squares: {square_numbers + rotating_squares_number}")
+    print(max_index)
+
+    ## Still not the right answer, I don't understand what is not computing correctly now...........
+    
 if __name__ == '__main__':
     main()
     
