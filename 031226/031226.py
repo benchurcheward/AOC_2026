@@ -4,27 +4,12 @@
 from itertools import combinations
 from collections import defaultdict
 
-def find_all(s, c):
-    idx = s.find(c)
-    while idx != -1:
-        yield idx
-        idx = s.find(c, idx + 1)
-
 def main()->None:
-    # Find squares corners as '#' in lines
-    # idea: store corners positions in dictionary (?)
-    # or with list of lists/tuples
-    # the compare positions and distance between two corners
-    # and the line number
-    # will it work ? let's see !
 
     # first, load the data
     with open("input.txt", 'r') as ftr:
         lines = ftr.read().splitlines()
 
-    #lines = "#######\n#######\n#######\n#######\n#######\n#######\n#######"
-    #lines = "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.."
-    #lines = lines.split('\n')
     # O(1) request time for set
     squares = defaultdict(set)
     r_squares = {}
@@ -37,8 +22,6 @@ def main()->None:
 
     square_numbers = 0
     max_index = index
-    # list() avoid RunTimeError exception: dicionary changed size
-    # which is completely irrelevant: no operations is made on squares dictionary at this point
     for i in list(squares.keys()):
 
         for corner in squares[i]:
@@ -53,25 +36,20 @@ def main()->None:
 
     # trickier, getting the corners as tuples may impede me for this question...(?)
     # I add above r_squares object in which I store positions
+    # it works, finally, but probably there are way better ways to do it...
 
     rotating_squares_number = 0
-
-    #all_positions.sort()
-    #left_corners = defaultdict(list)
     
     # for each line number
     for index in list(r_squares.keys()):
         # for each hashtag position in line index
         for i in r_squares[index]:
-            #print(f"This is actual position: {(index, i)}")
             # for each position smaller than i
             for left_i in range(i):
                 # compute difference
                 width_left = i - left_i
-                #print(f"This is left_i: {left_i}")
                 #for each position greater than i
                 for right_i in range(i + 1, len(line)):
-                    #print(f"This is right_i: {right_i}")
                     # computer difference
                     width_right = right_i - i
                     # looking for squares:
@@ -92,17 +70,9 @@ def main()->None:
                         continue
                     if left_i in r_squares[left_index] and right_i in r_squares[right_index] and bottom_i in r_squares[bottom_index]:
                         rotating_squares_number += 1
-                    #print((index, i), (left_index, left_i), (right_index, right_i), (bottom_index, bottom_i))
-
-                        
-                    #print(new_i, new_j)
-    #print("This is the dict left_corners:", left_corners)
-    print("This is the dict r_squares:", r_squares)
+                    
     print(f"This is the number of rotating squares: {rotating_squares_number}")
-    print(f"Thi is the total number of squares: {square_numbers + rotating_squares_number}")
-    print(max_index)
-
-    ## Still not the right answer, I don't understand what is not computing correctly now...........
+    print(f"This is the total number of squares: {square_numbers + rotating_squares_number}")
     
 if __name__ == '__main__':
     main()
