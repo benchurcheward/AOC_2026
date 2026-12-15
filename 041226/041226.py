@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-from itertools import product
 from collections import defaultdict
 import re
 
 def find_result(lines:list[str])->None:
     """
-    For a given string, find the smallest repeating pattern, knowing that:
+    For a given list of strings, find and sum the sizes of the smallest repeating patterns, knowing that:
     - a string can finished on a truncated pattern ;
     - a question mark can be any character of the alphabet
     """
@@ -24,6 +23,7 @@ def find_result(lines:list[str])->None:
         if size < 2:
             result += 1
             continue
+        # no duplication, no repetition
         if size == len(barcode):
             result += size
             continue
@@ -39,16 +39,19 @@ def find_result(lines:list[str])->None:
             pattern = barcode[:l]
             repeated_pattern = pattern * (len(barcode)//(l) +1)
             for i in range(len(barcode)):
+                # add letters from barcode and pattern
                 dico[i%len(pattern)].add((barcode[i]))
                 dico[i%len(pattern)].add((repeated_pattern[i]))
-            found = True
             for key in dico:
+                # not counting question marks
                 if "?" in dico[key]:
                     dico[key].remove("?")
+                # if more than one letter at a position, it's mismatch
                 if len(dico[key]) > 1:
+                    # and we stop
                     found = False
                     break
-
+            # if arrived here, then all position are matches
             if found == True:
                 result += l
                 break
